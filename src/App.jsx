@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import './App.css'
 
 const phone = '+5492235311106'
@@ -38,7 +39,27 @@ function Photo({src,fallback,lastFallback,alt,...props}) {return <img src={src} 
 function WhatsApp({children,context,message='Quisiera consultar por mi vehículo.',className=''}){return <a className={className} href={'https://wa.me/5492235311106?text='+encodeURIComponent('Hola, Mecánica Mansilla. '+message)} target="_blank" rel="noreferrer" data-track-channel="whatsapp" data-track-context={context}>{children}</a>}
 function Call({children,context,className=''}){return <a className={className} href={'tel:'+phone} aria-label="Llamar a Mecánica Mansilla" data-track-channel="phone" data-track-context={context}><Icon name="call"/>{children}</a>}
 function Service({item}){const [title,desc,subject,label,key]=item;return <article className="service"><div><h3>{title}</h3><p>{desc}</p></div><WhatsApp context={'service-'+key} message={'Quisiera consultar por '+subject+'.'}>{label}</WhatsApp></article>}
-function ReviewGroup({duplicate=false}){return <div className="review-group" aria-hidden={duplicate?true:undefined}>{reviews.map(([name,quote])=><article key={name} className="review-card"><p>“{quote}”</p><div><strong>{name}</strong><small>Google</small></div></article>)}</div>}
+function ReviewCarousel() {
+  const [active, setActive] = useState(0)
+  const ordered = [...reviews.slice(active), ...reviews.slice(0, active)]
+  return (
+    <div className="review-carousel" role="region" aria-label="Reseñas de clientes en Google">
+      <div className="review-grid" id="review-grid" aria-live="polite">
+        {ordered.slice(0, 3).map(([name, quote]) => (
+          <article key={name} className="review-card">
+            <p>“{quote}”</p>
+            <div><strong>{name}</strong><small>Google</small></div>
+          </article>
+        ))}
+      </div>
+      <div className="review-pagination" role="group" aria-label="Cambiar reseñas">
+        {reviews.map(([name], index) => (
+          <button key={name} type="button" className="review-dot" aria-label={'Mostrar reseñas a partir de ' + name} aria-pressed={active === index} aria-controls="review-grid" onClick={() => setActive(index)}><span /></button>
+        ))}
+      </div>
+    </div>
+  )
+}
 export default function App(){return <>
 <header className="header"><div className="nav glass"><a href="#inicio" aria-label="Mecánica Mansilla, inicio"><Photo src={local('logo.png')} fallback={logo} alt="Mecánica Mansilla"/></a><nav aria-label="Navegación principal">{[['Criterio','criterio'],['Servicios','servicios'],['Emergencias','emergencias'],['Visitanos','visitanos']].map(([label,id])=><a key={id} href={'#'+id}>{label}</a>)}</nav><Call context="header" className="btn primary">Contacto</Call></div></header>
 <main id="inicio">
@@ -46,7 +67,7 @@ export default function App(){return <>
 <section id="criterio" className="wrap section"><div className="criterion-layout"><div><h2><em>Encontrar la causa</em><br/>hace la diferencia.</h2><p>Investigamos el origen de cada falla antes de cambiar piezas sin certeza. Trabajamos con criterio técnico para resolver desde mantenimientos críticos hasta problemas que otros talleres no pudieron identificar.</p></div><Photo className="photo" src={local('diagnostico.png')} fallback={import.meta.env.BASE_URL+'fotos/IMG_3136.jpeg'} alt="Diagnóstico electrónico con escáner dentro de camioneta Volkswagen Amarok" loading="lazy"/></div><div className="matrix">{pillars.map(([title,desc])=><article key={title}><h3>{title}</h3><p>{desc}</p></article>)}</div></section>
 <section id="servicios" className="wrap section"><h2 className="medium">Servicios principales</h2><div className="services-layout"><aside><p>Priorizamos los trabajos que protegen la integridad mecánica de tu vehículo. Elegí el servicio y consultanos directo por WhatsApp.</p><Photo className="photo" src={remote.service} fallback={import.meta.env.BASE_URL+'fotos/IMG_3120.jpeg'} alt="Control de torque sobre árbol de levas en Mecánica Mansilla" loading="lazy"/></aside><div className="matrix priority">{services.slice(0,4).map(item=><Service item={item} key={item[0]}/>)}</div></div><div className="secondary">{services.slice(4).map(item=><Service item={item} key={item[0]}/>)}</div></section>
 <section id="emergencias" className="emergency"><div className="wrap section emergency-layout"><div><h2>Emergencias<br/><em>mecánicas.</em></h2><p>¿Tuviste un imprevisto fuera del horario habitual? Recibimos consultas por emergencias mecánicas de forma directa, sujetas a disponibilidad del taller al momento de tu llamado.</p></div><div className="emergency-panel"><small>Línea directa de emergencia</small><strong>223 531 1106</strong><Call context="emergencias" className="btn dark">Llamanos ahora</Call><WhatsApp context="emergencias" message="Tengo una emergencia mecánica y necesito consultar disponibilidad." className="btn bordered">Consultar disponibilidad por WhatsApp</WhatsApp></div></div></section>
-<section id="opiniones" className="reviews section"><div className="wrap"><div className="section-head"><h2 className="small">Lo que dicen nuestros clientes</h2><a className="btn glass" href={google} target="_blank" rel="noreferrer">Ver las reseñas en Google</a></div><div className="review-viewport" role="region" aria-label="Carrusel de reseñas de clientes en Google" tabIndex={0}><div className="review-track"><ReviewGroup/><ReviewGroup duplicate/></div></div></div></section>
+<section id="opiniones" className="reviews section"><div className="wrap"><div className="section-head"><h2 className="small">Lo que dicen nuestros clientes</h2><a className="btn glass" href={google} target="_blank" rel="noreferrer">Ver las reseñas en Google</a></div><ReviewCarousel/></div></section>
 <section id="visitanos" className="wrap section visit-layout"><div><h2 className="medium">Visitanos</h2><ul className="contact-list"><li><Icon name="location_on"/><div><strong>Mariano Acosta 2561, Mar del Plata</strong><br/><a href={google} target="_blank" rel="noreferrer">Cómo llegar en Google Maps</a></div></li><li><Icon name="schedule"/>Abierto las 24 hs, todos los días</li><li><Icon name="call"/><strong>223 531 1106</strong></li></ul><div className="actions"><WhatsApp context="visitanos" className="btn primary">Escribinos por WhatsApp</WhatsApp><Call context="visitanos" className="btn glass">Llamanos</Call></div></div><div className="visit-media"><iframe title="Ubicación de Mecánica Mansilla en Mariano Acosta 2561, Mar del Plata" src="https://maps.google.com/maps?q=Mariano+Acosta+2561,+Mar+del+Plata,+Argentina&t=&z=16&ie=UTF8&iwloc=&output=embed" loading="lazy" referrerPolicy="no-referrer-when-downgrade"/><Photo src={remote.shop} fallback={import.meta.env.BASE_URL+'fotos/IMG_3123.jpeg'} alt="Frente de Mecánica Mansilla en Mariano Acosta 2561, Mar del Plata" loading="lazy"/></div></section>
 </main><footer><div className="wrap"><div className="footer-info"><div><small>Taller</small><p>Mariano Acosta 2561, Mar del Plata</p><p>Abierto las 24 hs, todos los días</p></div><div><small>Contacto directo</small><a href={'tel:'+phone}>223 531 1106</a><a href={google} target="_blank" rel="noreferrer">Ver ubicación en Google Maps</a></div><div><p>© 2026 Mecánica Mansilla</p><p>Desarrollado por <a href="https://wa.me/5491136002250" target="_blank" rel="noreferrer">Ariana Brea</a></p></div></div><Photo className="footer-logo" src={local('logo.png')} fallback={logo} alt="Mecánica Mansilla"/></div></footer>
 </>}
