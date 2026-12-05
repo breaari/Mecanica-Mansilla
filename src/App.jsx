@@ -1,71 +1,52 @@
-import { useState } from 'react'
 import './App.css'
 
-const business = {
-  google: 'https://share.google/KBDayJJEQJf9WlLSf',
-  whatsapp: '', // Número internacional sin +, pendiente de confirmar
-  address: '',
-  hours: '',
+const phone = '+5492235311106'
+const google = 'https://share.google/KBDayJJEQJf9WlLSf'
+const assets = import.meta.glob('./assets/**/*.{png,webp,jpg,jpeg,svg,PNG,JPG,JPEG,WEBP}', { eager: true, query: '?url', import: 'default' })
+const logo = Object.entries(assets).find(([path]) => /logo|mansilla/i.test(path))?.[1] || import.meta.env.BASE_URL + 'logo.png'
+const local = name => import.meta.env.BASE_URL + 'stitch/' + name
+const remote = {
+  hero: 'https://lh3.googleusercontent.com/aida/ALJJyrAWgV5eHT1lVFnkdjUjtXDylbDdOWoC2mui5FVcF_pWy2XMUNSMBPSIq4gW9hjP6A4bN6RNijrg-VM4AChP4gLO_W0OqPqukSAGrugwLxoAnhCONszynGckVts75Obds39LS-vLk-1_NZsl2y4gKQCnDu8rwa7qiMth-32M8icbJEHL7ctT6mymeTL4UVdcPXtl05hiRzJuOf0je4gfaz7cN0QUP00n22ol0vn7pOSSO9iBOipiRjZFtcZ0',
+  service: 'https://lh3.googleusercontent.com/aida/ALJJyrBj8nWsQs-X90AHJhHFC3x6RhHDuNFnPRVMKJSGoO0I3oKoWaIntAfpAogLY_uAnA6wrZqD6C03wqen8YzqmXBUPXlkBvq389KmUyCLgVGWRlBFY4xMPrUThqkkLpgj3DTnAfRHFSw69SHiDHPwGGnhjeAwm7VNYNpOPv0mcCgpuwQpGKV623xeCChue30GKt4V40CwhTLGm-INemi18kGOtE8njF_cdyyJagBzHSnznT27LAqWXLHqFww',
+  shop: 'https://lh3.googleusercontent.com/aida/ALJJyrDy3Dk6a22KZCrcnsXBnEBLhbB1_GF60jp3kPRbjlOnZwXkynOwl-Ah5UJeOwXMpDrbVCK2jMMVAg_grtV5iBMvIaEB1-6y4Bs8s_pLy01bVW4uO4Gpk6GtEUq6f08M0RgHPeZ4a5MTaZb0B25-RjqFgDQVKGH4gPKZYdFtUqiWo9ydkK0Y7abAKGErj7ijH_SH30KxJ2HFvVjOxDKTx-iwHhF1lfz5F3xDeFsEevOkgXx81-mVYfncAYdc',
 }
-const assets = import.meta.glob('./assets/**/*.{png,jpg,jpeg,webp,svg,PNG,JPG,JPEG,WEBP}', { eager: true, query: '?url', import: 'default' })
-const logo = Object.entries(assets).find(([path]) => /logo|mansilla/i.test(path))?.[1]
-const photos = Object.entries(assets).filter(([path]) => /\/(taller|trabajo|hero|foto|motor)[^/]*\.(jpg|jpeg|webp|png)$/i.test(path) && !/logo/i.test(path))
+const pillars = [
+ ['Diagnóstico antes de desarmar','Buscamos la raíz del problema mediante escáner y pruebas puntuales antes de definir qué intervención necesita tu vehículo.'],
+ ['Fallas difíciles de resolver','Analizamos síntomas recurrentes o electrónicos complejos que ya pasaron por otros talleres sin una solución definitiva.'],
+ ['Comunicación clara','Te explicamos qué encontramos, qué opciones tenés y por qué conviene intervenir cada componente, sin vueltas ni sorpresas.'],
+ ['Trato directo','Hablás directamente con el taller por WhatsApp o teléfono para evaluar tu caso y coordinar la recepción de tu auto o camioneta.'],
+]
 const services = [
-  ['Distribución', 'Cambio de correas, tensores y componentes del sistema de distribución. Prevení daños importantes en el motor.'],
-  ['Embrague', 'Diagnóstico y reparación de problemas de embrague. Recuperá una conducción suave y precisa.'],
-  ['Frenos', 'Revisión y reparación del sistema de frenado. La seguridad no admite improvisaciones.'],
-  ['Motor', 'Diagnóstico de fallas, consumo de aceite, pérdida de potencia y reparaciones de motor.'],
-  ['Diagnóstico', 'Buscamos el origen de la falla para definir qué intervención necesita tu vehículo.'],
-  ['Mantenimiento', 'Service y mantenimiento preventivo según las necesidades de tu auto o camioneta.'],
+ ['Distribución','Cambio preventivo de correas, cadenas y tensores respetando puesta a punto y pares de apriete para evitar roturas graves en el motor.','distribución','Consultar por distribución','distribucion'],
+ ['Embrague','Diagnóstico de patinamiento, trepidación o pedal duro y reemplazo del conjunto completo para recuperar un acople preciso.','embrague','Consultar por embrague','embrague'],
+ ['Frenos','Revisión y reparación integral de pastillas, discos, circuito hidráulico y pérdida de eficiencia en el frenado.','frenos','Consultar por frenos','frenos'],
+ ['Motor','Atención de fallas de funcionamiento, consumo anormal de aceite, ruidos internos, pérdida de potencia y reparaciones mayores.','motor','Consultar por motor','motor'],
+ ['Diagnóstico de fallas','Investigación mecánica y electrónica para problemas complejos o recurrentes.','un diagnóstico de falla','Consultar por falla','diagnostico'],
+ ['Mantenimiento preventivo','Service programado y control general para conservar tu vehículo confiable.','mantenimiento preventivo','Consultar por service','mantenimiento'],
+ ['Revisión antes de comprar','Evaluamos el estado mecánico y electrónico de un vehículo usado antes de que cierres la operación.','la revisión de un auto antes de comprarlo','Consultar por revisión','revision-compra'],
 ]
 const reviews = [
-  ['Juan Pablo Sdrigotti','Una atención excelente. Muy buen servicio, transparencia, calidad y precios accesibles. Recomendable 100%!!!!!'],
-  ['Lautaro Anigstein','Excelente servicio. Me la pase renegando con el clio sin que nadie pudiera encontrar el fallo. Ya me lo soluciono y no...'],
-  ['Valentino Priede','Le lleve mi v6 un lujo el pibe este'],
-  ['Jeremias Gutierrez (Corvo)','Muy buena atención y servicio.'],
+ ['Lautaro Anigstein','Excelente servicio. Me la pase renegando con el clio sin que nadie pudiera encontrar el fallo. Ya me lo soluciono y no me mato con el precio. Super recomendable'],
+ ['David Garcia Nasif','Compré un auto para mi hija , y tenía hacia un ruido raro . Fui a 2 mecánicos de la zona, hasta que le pregunté a un amigo si conocía a alguien que me diera bola y me lo revisara . No solo me lo solucionaron sino que no me mataron. Híper recomendable'],
+ ['Juan Pablo Sdrigotti','Una atención excelente. Muy buen servicio, transparencia, calidad y precios accesibles. Recomendable 100%!!!!!'],
+ ['Valentino Priede','Le lleve mi v6 un lujo el pibe este'],
+ ['Jeremias Gutierrez (Corvo)','Muy buena atención y servicio.'],
+ ['Yaco Carbajal','Gran servicio!'],
 ]
-const localPhotos = import.meta.glob('/public/fotos/*.{jpeg,jpg,webp,png,JPEG,JPG}', {eager:true,query:'?url',import:'default'})
-const photo = (name) => Object.entries(localPhotos).find(([p])=>p.includes(name))?.[1]
-const questions = [
-  ['¿Cómo solicito un turno?', 'Contanos qué vehículo tenés y qué necesitás. Coordinamos la disponibilidad y los próximos pasos.'],
-  ['¿Puedo consultar por una falla que no pudieron resolver?', 'Sí. Compartinos los síntomas y los trabajos realizados anteriormente para evaluar el caso.'],
-  ['¿Atienden fuera de horario?', 'Recibimos consultas por emergencias fuera del horario habitual, sujetas a disponibilidad.'],
-  ['¿Puedo llevar un auto antes de comprarlo?', 'Sí. Coordiná una revisión precompra para conocer su estado mecánico antes de decidir.'],
-]
-function Brand(){const [failed,setFailed]=useState(false);return <a className="brand" href="#inicio" aria-label="Mecánica Mansilla, inicio">{!failed ? <img src={logo || import.meta.env.BASE_URL+'logo.png'} alt="Mecánica Mansilla" onError={()=>setFailed(true)} /> : <span className="brand-fallback"><small>MECÁNICA</small>MANSILLA</span>}</a>}
-function App() {
-  const [menu,setMenu]=useState(false)
-  const [review,setReview]=useState(0)
-  const [reason,setReason]=useState('Consulta general')
-  const [copied,setCopied]=useState(false)
-  function contact(value){setReason(value);setMenu(false);setCopied(false)}
-  const message = 'Hola, Mecánica Mansilla. Quisiera consultar por '+reason.toLowerCase()+'. Mi vehículo es: '
-  const href=business.whatsapp ? 'https://wa.me/'+business.whatsapp+'?text='+encodeURIComponent(message) : business.google
-  return (
-    <>
-      <header className="header"><div className="wrap nav"><Brand/><nav aria-label="Navegación" className={menu?'nav-links open':'nav-links'}>{[['Servicios','servicios'],['Cómo trabajamos','criterio'],['Contacto','contacto']].map(([label,id])=><a key={id} href={'#'+id} onClick={()=>setMenu(false)}>{label}</a>)}</nav><a className="btn nav-cta" href="#contacto" onClick={()=>contact('Turno')}>Solicitar turno</a><button className="menu" aria-label="Menú" aria-expanded={menu} onClick={()=>setMenu(!menu)}>{menu?'×':'☰'}</button></div></header>
-      <main id="inicio">
-        <section className="hero">
-          <div className="hero-visual">{(photo('3112') || photo('3104') || photos[0]?.[1]) && <img src={photo('3112') || photo('3104') || photos[0]?.[1]} alt="Trabajo sobre el motor en Mecánica Mansilla" fetchPriority="high"/>}</div>
-          <div className="wrap hero-inner"><div className="hero-copy"><h1>MECÁNICA<br/>CON CRITERIO</h1><p>Diagnóstico, reparación y mantenimiento de autos y camionetas.</p><a className="btn" href="#contacto" onClick={()=>contact('Turno')}>Solicitar turno</a></div></div>
-        </section>
-        <div className="quick-services"><div className="wrap">{services.slice(0,4).map(([t])=><a key={t} href="#contacto" onClick={()=>contact(t)}>{t}</a>)}</div></div>
-        
-        <section className="section wrap" id="servicios">
-          <div className="section-head"><h2>Servicios</h2><p>Desde el mantenimiento programado hasta las reparaciones más complejas.</p></div>
-          <div className="service-layout"><div className="service-visual">{photo('3120') && <img src={photo('3120')} alt="Intervención mecánica en el taller" loading="lazy"/>}</div><div className="services">{services.map(([t,d])=><article className="service" key={t}><h3>{t}</h3><p>{d}</p><a href="#contacto" onClick={()=>contact(t)}>Consultar</a></article>)}</div></div>
-        </section>
-        <section className="offers">
-          <article className="prebuy"><div className="offer-copy"><h2>¿Estás por<br/>comprar un auto?</h2><p>Coordiná una revisión mecánica precompra para conocer su estado antes de tomar una decisión.</p><a className="btn dark" href="#contacto" onClick={()=>contact('Revisión precompra')}>Coordinar revisión</a></div><div className="prebuy-visual">{photo('3127') && <img src={photo('3127')} alt="Vehículo en el taller con el capó abierto" loading="lazy"/>}</div></article>
-          <article className="emergency"><div className="wrap emergency-inner"><div><h2>Emergencias mecánicas</h2><p>También fuera del horario habitual, sujeto a disponibilidad.</p></div><a className="btn dark" href="#contacto" onClick={()=>contact('Emergencia mecánica')}>Consultar disponibilidad</a></div></article>
-        </section>
-        <section className="method" id="criterio"><div className="wrap method-grid"><div className="method-photo">{photo('3136') && <img src={photo('3136')} alt="Diagnóstico electrónico en el taller" loading="lazy"/>}</div><div className="method-copy"><h2>¿No encontrás<br/>la falla?</h2><p>Una falla que vuelve a aparecer merece una mirada más profunda. Buscamos la causa, evaluamos las alternativas y te explicamos qué necesita tu vehículo.</p><a className="btn outline" href="#contacto" onClick={()=>contact('Diagnóstico de una falla recurrente')}>Consultar por una falla</a></div></div></section>
-        <section className="section wrap work"><h2>Desde el taller</h2><div className="gallery">{['3104','3112','3155'].filter(n=>photo(n)).map(n=><img key={n} src={photo(n)} alt="Trabajo mecánico realizado en el taller" loading="lazy"/>)}</div></section>
-        <section className="reviews"><div className="wrap review-layout"><div><h2>Lo que dicen nuestros clientes</h2><a className="review-link" href={business.google} target="_blank" rel="noreferrer">Ver opiniones en Google</a></div><div className="review-content"><blockquote key={review}>“{reviews[review][1]}”</blockquote><p>{reviews[review][0]} — Google</p><div className="review-controls" aria-label="Seleccionar reseña">{reviews.map(([name],i)=><button key={name} aria-label={'Leer reseña de '+name} aria-pressed={review===i} onClick={()=>setReview(i)} className={review===i?'active':''}/>)}</div></div></div></section>
-        <section className="section wrap faq"><div><h2>Preguntas frecuentes</h2></div><div>{questions.map(([q,a])=><details key={q}><summary>{q}<span>+</span></summary><p>{a}</p></details>)}</div></section>
-        <section className="contact" id="contacto"><div className="wrap contact-grid"><div>{photo("3123") && <img className="shop-photo" src={photo("3123")} alt="Frente de Mecánica Mansilla" loading="lazy"/>}<h2>Contacto</h2><p>Contanos qué necesitás y coordinamos el próximo paso.</p>{business.address&&<p>{business.address}</p>}{business.hours&&<p>{business.hours}</p>}<a className="map-link" href={business.google} target="_blank" rel="noreferrer">Ver ubicación y datos del taller en Google</a></div><div className="contact-panel"><label htmlFor="reason">Motivo de consulta</label><select id="reason" value={reason} onChange={e=>contact(e.target.value)}>{[...new Set(['Consulta general','Turno',...services.map(s=>s[0]),'Revisión precompra','Emergencia mecánica','Diagnóstico de una falla recurrente',reason])].map(t=><option key={t}>{t}</option>)}</select><p className="message">{message}</p><a className="btn" href={href} target="_blank" rel="noreferrer">{business.whatsapp?'Enviar por WhatsApp':'Contactar desde Google'}</a>{!business.whatsapp&&<button className="copy" onClick={async()=>{try{await navigator.clipboard.writeText(message);setCopied(true)}catch{setCopied(false)}}}>{copied?'Mensaje copiado':'Copiar mensaje de consulta'}</button>}</div></div></section>
-      </main><footer><div className="wrap footer"><Brand/><span>© {new Date().getFullYear()} Mecánica Mansilla</span><a href={business.google} target="_blank" rel="noreferrer">Google Maps</a></div></footer><a className="floating" href="#contacto" onClick={()=>contact('Consulta general')} aria-label="Consultar al taller">Consultar</a>
-    </>
-  )
-}
-export default App
+function Icon({name}) {return <span className="material-symbols-outlined" aria-hidden="true">{name}</span>}
+function Photo({src,fallback,alt,...props}) {return <img src={src} alt={alt} {...props} onError={e=>{if(fallback && e.currentTarget.getAttribute('src')!==fallback)e.currentTarget.src=fallback}}/>}
+function WhatsApp({children,context,message='Quisiera consultar por mi vehículo.',className=''}){return <a className={className} href={'https://wa.me/5492235311106?text='+encodeURIComponent('Hola, Mecánica Mansilla. '+message)} target="_blank" rel="noreferrer" data-track-channel="whatsapp" data-track-context={context}>{children}</a>}
+function Call({children,context,className=''}){return <a className={className} href={'tel:'+phone} data-track-channel="phone" data-track-context={context}><Icon name="call"/>{children}</a>}
+function Service({item}){const [title,desc,subject,label,key]=item;return <article className="service"><div><h3>{title}</h3><p>{desc}</p></div><WhatsApp context={'service-'+key} message={'Quisiera consultar por '+subject+'.'}>{label}</WhatsApp></article>}
+function ReviewGroup({duplicate=false}){return <div className="review-group" aria-hidden={duplicate?true:undefined}>{reviews.map(([name,quote])=><article key={name} className="review-card"><p>“{quote}”</p><div><strong>{name}</strong><small>Google</small></div></article>)}</div>}
+export default function App(){return <>
+<header className="header"><div className="nav glass"><a href="#inicio" aria-label="Mecánica Mansilla, inicio"><Photo src={local('logo.png')} fallback={logo} alt="Mecánica Mansilla"/></a><nav aria-label="Navegación principal">{[['Criterio','criterio'],['Servicios','servicios'],['Emergencias','emergencias'],['Visitanos','visitanos']].map(([label,id])=><a key={id} href={'#'+id}>{label}</a>)}</nav><Call context="header" className="btn primary">Contacto</Call></div></header>
+<main id="inicio">
+<section className="hero"><Photo className="hero-image" src={remote.hero} fallback={import.meta.env.BASE_URL+'fotos/IMG_3112.jpeg'} alt="Ajuste de precisión con torquímetro sobre motor en Mecánica Mansilla" fetchPriority="high"/><div className="hero-shade"/><div className="hero-copy"><h1>Mecánica<br/><em>con criterio.</em></h1><p>Diagnóstico preciso, mantenimiento preventivo y reparaciones complejas para autos y camionetas en Mar del Plata.</p><div className="actions"><WhatsApp context="hero" className="btn primary">Consultar por mi vehículo</WhatsApp><Call context="hero" className="btn glass">Llamanos · 223 531 1106</Call></div><div className="trust glass"><span>Atención directa</span><span>Diagnóstico con escáner</span><span>Autos y camionetas</span></div></div></section>
+<section id="criterio" className="wrap section"><div className="criterion-layout"><div><h2><em>Encontrar la causa</em><br/>hace la diferencia.</h2><p>Investigamos el origen de cada falla antes de cambiar piezas sin certeza. Trabajamos con criterio técnico para resolver desde mantenimientos críticos hasta problemas que otros talleres no pudieron identificar.</p></div><Photo className="photo" src={local('diagnostico.png')} fallback={import.meta.env.BASE_URL+'fotos/IMG_3136.jpeg'} alt="Diagnóstico electrónico con escáner dentro de camioneta Volkswagen Amarok" loading="lazy"/></div><div className="matrix">{pillars.map(([title,desc])=><article key={title}><h3>{title}</h3><p>{desc}</p></article>)}</div></section>
+<section id="servicios" className="wrap section"><h2 className="medium">Servicios principales</h2><div className="services-layout"><aside><p>Priorizamos los trabajos que protegen la integridad mecánica de tu vehículo. Elegí el servicio y consultanos directo por WhatsApp.</p><Photo className="photo" src={remote.service} fallback={import.meta.env.BASE_URL+'fotos/IMG_3120.jpeg'} alt="Control de torque sobre árbol de levas en Mecánica Mansilla" loading="lazy"/></aside><div className="matrix priority">{services.slice(0,4).map(item=><Service item={item} key={item[0]}/>)}</div></div><div className="secondary">{services.slice(4).map(item=><Service item={item} key={item[0]}/>)}</div></section>
+<section id="emergencias" className="emergency"><div className="wrap section emergency-layout"><div><h2>Emergencias<br/><em>mecánicas.</em></h2><p>¿Tuviste un imprevisto fuera del horario habitual? Recibimos consultas por emergencias mecánicas de forma directa, sujetas a disponibilidad del taller al momento de tu llamado.</p></div><div className="emergency-panel"><small>Línea directa de emergencia</small><strong>223 531 1106</strong><Call context="emergencias" className="btn dark">Llamanos ahora</Call><WhatsApp context="emergencias" message="Tengo una emergencia mecánica y necesito consultar disponibilidad." className="btn bordered">Consultar disponibilidad por WhatsApp</WhatsApp></div></div></section>
+<section id="opiniones" className="reviews section"><div className="wrap"><div className="section-head"><h2 className="small">Lo que dicen nuestros clientes</h2><a className="btn glass" href={google} target="_blank" rel="noreferrer">Ver las reseñas en Google</a></div><div className="review-viewport" role="region" aria-label="Carrusel de reseñas de clientes en Google" tabIndex={0}><div className="review-track"><ReviewGroup/><ReviewGroup duplicate/></div></div></div></section>
+<section id="visitanos" className="wrap section visit-layout"><div><h2 className="medium">Visitanos</h2><ul className="contact-list"><li><Icon name="location_on"/><div><strong>Mariano Acosta 2561, Mar del Plata</strong><br/><a href={google} target="_blank" rel="noreferrer">Cómo llegar en Google Maps</a></div></li><li><Icon name="schedule"/>Abierto las 24 hs, todos los días</li><li><Icon name="call"/><strong>223 531 1106</strong></li></ul><div className="actions"><WhatsApp context="visitanos" className="btn primary">Escribinos por WhatsApp</WhatsApp><Call context="visitanos" className="btn glass">Llamanos</Call></div></div><div className="visit-media"><iframe title="Ubicación de Mecánica Mansilla en Mariano Acosta 2561, Mar del Plata" src="https://maps.google.com/maps?q=Mariano+Acosta+2561,+Mar+del+Plata,+Argentina&t=&z=16&ie=UTF8&iwloc=&output=embed" loading="lazy" referrerPolicy="no-referrer-when-downgrade"/><Photo src={remote.shop} fallback={import.meta.env.BASE_URL+'fotos/IMG_3123.jpeg'} alt="Frente de Mecánica Mansilla en Mariano Acosta 2561, Mar del Plata" loading="lazy"/></div></section>
+</main><footer><div className="wrap"><div className="footer-info"><div><small>Taller</small><p>Mariano Acosta 2561, Mar del Plata</p><p>Abierto las 24 hs, todos los días</p></div><div><small>Contacto directo</small><a href={'tel:'+phone}>223 531 1106</a><a href={google} target="_blank" rel="noreferrer">Ver ubicación en Google Maps</a></div><div><p>© 2026 Mecánica Mansilla</p><p>Desarrollado por <a href="https://wa.me/5491136002250" target="_blank" rel="noreferrer">Ariana Brea</a></p></div></div><Photo className="footer-logo" src={local('logo.png')} fallback={logo} alt="Mecánica Mansilla"/></div></footer>
+</>}
