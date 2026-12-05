@@ -32,3 +32,22 @@
 @media(max-width:1360px){.review-stage{margin-inline:34px}.review-arrow.prev{left:-34px}.review-arrow.next{right:-34px}}
 @media(max-width:767px){.review-stage{margin-inline:22px}.review-rail{--review-width:100cqw;--review-gap:16px;transform:translateX(calc(-1 * var(--review-position) * (var(--review-width) + var(--review-gap))))}.review-rail .review-card{min-height:0}.review-arrow{width:24px}.review-arrow.prev{left:-24px}.review-arrow.next{right:-24px}}
 @media(prefers-reduced-motion:reduce){.review-rail.is-animated{transition:none}}
+
+/* Mobile-only hero composition. Desktop retains the original Stitch layout. */
+.hero-description-mobile{display:none}
+@media(max-width:767px){
+  .header .nav{height:58px;padding:5px 5px 5px 16px}
+  .header .nav .btn{height:46px;min-height:0;padding:10px 16px}
+  .header .nav img{max-width:145px;max-height:34px;object-fit:contain}
+  .hero{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;min-height:0;padding-top:0;background:#0d0f0d}
+  .hero-image{position:relative;inset:auto;display:block;width:100%;height:clamp(270px,78vw,440px);object-fit:cover;object-position:center 58%;filter:contrast(1.03) saturate(.94)}
+  .hero-shade{display:none}
+  .hero-copy{width:100%;max-width:560px;margin:0 auto;padding:32px 24px 40px;align-items:flex-start;text-align:left;gap:18px}
+  .hero-copy h1{font-size:clamp(32px,9vw,54px);line-height:1.04;letter-spacing:-.025em}
+  .hero-copy p{font-size:16px;line-height:1.55;color:var(--muted)}
+  .hero-description-desktop{display:none}
+  .hero-description-mobile{display:inline}
+  .hero-copy .actions{width:100%;display:grid;grid-template-columns:1fr;gap:12px;padding-top:5px}
+  .hero-copy .actions .btn{width:100%;min-height:48px}
+  .hero-copy .trust{display:none}
+}
