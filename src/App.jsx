@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import './App.css'
 
 const phone = '+5492235311106'
@@ -40,23 +40,61 @@ function WhatsApp({children,context,message='Quisiera consultar por mi vehículo
 function Call({children,context,className=''}){return <a className={className} href={'tel:'+phone} aria-label="Llamar a Mecánica Mansilla" data-track-channel="phone" data-track-context={context}><Icon name="call"/>{children}</a>}
 function Service({item}){const [title,desc,subject,label,key]=item;return <article className="service"><div><h3>{title}</h3><p>{desc}</p></div><WhatsApp context={'service-'+key} message={'Quisiera consultar por '+subject+'.'}>{label}</WhatsApp></article>}
 function ReviewCarousel() {
-  const [active, setActive] = useState(0)
-  const ordered = [...reviews.slice(active), ...reviews.slice(0, active)]
+  const [active, setActive] = useState(1)
+  const [position, setPosition] = useState(reviews.length + 1)
+  const [animate, setAnimate] = useState(true)
+  const moving = useRef(false)
+  const count = reviews.length
+  const repeated = [...reviews, ...reviews, ...reviews]
+  function go(index) {
+    if (moving.current || index === active) return
+    let distance = index - active
+    if (distance > count / 2) distance -= count
+    if (distance < -count / 2) distance += count
+    move(distance)
+  }
+  function move(distance) {
+    if (moving.current) return
+    const next = (active + distance + count) % count
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setAnimate(false)
+      setPosition(count + next)
+      setActive(next)
+      return
+    }
+    moving.current = true
+    setAnimate(true)
+    setPosition(p => p + distance)
+    setActive(next)
+  }
+  function settle(event) {
+    if (event.target !== event.currentTarget || event.propertyName !== 'transform') return
+    setAnimate(false)
+    setPosition(count + active)
+    moving.current = false
+  }
   return (
     <div className="review-carousel" role="region" aria-label="Reseñas de clientes en Google">
-      <div className="review-grid" id="review-grid" aria-live="polite">
-        {ordered.slice(0, 3).map(([name, quote]) => (
-          <article key={name} className="review-card">
-            <p>“{quote}”</p>
-            <div><strong>{name}</strong><small>Google</small></div>
-          </article>
-        ))}
+      <div className="review-stage">
+        <button className="review-arrow prev" type="button" aria-label="Reseña anterior" onClick={() => move(-1)}><Icon name="chevron_left"/></button>
+        <div className="review-window" id="review-grid">
+          <div className={'review-rail' + (animate ? ' is-animated' : '')} style={{'--review-position': position}} onTransitionEnd={settle}>
+            {repeated.map(([name, quote], index) => (
+              <article key={index} className="review-card" aria-hidden={Math.abs(index - position) > 1}>
+                <p>“{quote}”</p>
+                <div><strong>{name}</strong><small>Google</small></div>
+              </article>
+            ))}
+          </div>
+        </div>
+        <button className="review-arrow next" type="button" aria-label="Reseña siguiente" onClick={() => move(1)}><Icon name="chevron_right"/></button>
       </div>
-      <div className="review-pagination" role="group" aria-label="Cambiar reseñas">
+      <div className="review-pagination" role="group" aria-label="Cambiar reseña central">
         {reviews.map(([name], index) => (
-          <button key={name} type="button" className="review-dot" aria-label={'Mostrar reseñas a partir de ' + name} aria-pressed={active === index} aria-controls="review-grid" onClick={() => setActive(index)}><span /></button>
+          <button key={name} type="button" className="review-dot" aria-label={'Centrar reseña de ' + name} aria-pressed={active === index} aria-controls="review-grid" onClick={() => go(index)}><span /></button>
         ))}
       </div>
+      <span className="review-status" aria-live="polite">Reseña seleccionada: {reviews[active][0]}</span>
     </div>
   )
 }
