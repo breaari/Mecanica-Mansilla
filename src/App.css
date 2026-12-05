@@ -51,3 +51,6 @@
   .hero-copy .actions .btn{width:100%;min-height:48px}
   .hero-copy .trust{display:none}
 }
+
+/* Keep the complete footer logo visible on mobile. */
+@media(max-width:767px){footer{padding-bottom:24px}.footer-logo{transform:none;height:auto;object-fit:contain}}
