@@ -75,3 +75,6 @@
 .privacy-policy p{font-size:14px;line-height:1.65;margin-bottom:12px;color:#c5c9c2}
 .privacy-policy a{text-decoration:underline}
 @media(max-width:767px){.privacy-notice{bottom:12px;right:12px;width:calc(100vw - 24px);padding:16px;max-height:calc(100dvh - 24px)}}
+
+/* Keep intrinsic logo dimensions from changing the visual layout. */
+.footer-logo{height:auto}
