@@ -6,6 +6,7 @@ import App from './App.jsx'
 // Queue contact interactions for GTM; no visitor contact details are collected.
 if (import.meta.env.PROD) {
   document.addEventListener('click', (event) => {
+    if (!window.mansillaConsent?.allowsAnalytics()) return
     const link = event.target.closest?.('a')
     if (!link) return
     const href = link.getAttribute('href') || ''
