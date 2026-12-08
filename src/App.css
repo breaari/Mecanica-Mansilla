@@ -54,3 +54,24 @@
 
 /* Keep the complete footer logo visible on mobile. */
 @media(max-width:767px){footer{padding-bottom:24px}.footer-logo{transform:none;height:auto;object-fit:contain}}
+
+/* Optional privacy controls, independent of the landing layout. */
+.privacy-footer{display:flex;flex-wrap:wrap;gap:12px 24px;padding-bottom:20px;font-size:12px}
+.privacy-footer button,.privacy-link{background:none;border:0;color:var(--muted);padding:4px 0;font:inherit;text-align:left;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.privacy-notice{position:fixed;z-index:90;bottom:20px;right:20px;width:min(420px,calc(100vw - 40px));max-height:calc(100dvh - 40px);overflow:auto;padding:22px;border:1px solid #484c45;border-radius:16px;background:#171a16;color:#f2f4f1;box-shadow:0 8px 30px #0005;font-size:14px}
+.privacy-notice h2,.privacy-policy h2{font-size:22px;line-height:1.2;text-transform:none;letter-spacing:0;margin-bottom:12px}
+.privacy-notice p{color:#c5c9c2;font-size:13px;line-height:1.6;margin-bottom:8px}
+.privacy-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 8px}
+.privacy-actions button{border:1px solid #777e70;border-radius:999px;background:#222720;color:#f2f4f1;font:inherit;font-weight:600;min-height:44px;cursor:pointer}
+.privacy-actions button:hover{background:#30382b}
+.privacy-options{display:grid;gap:12px;margin-top:12px}
+.privacy-options label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.privacy-options input{accent-color:#6ea71f;width:18px;height:18px;flex-shrink:0}
+.privacy-options small{display:block;color:#b5b5b5;font-size:12px;line-height:1.5;margin-top:3px}
+.privacy-notice .privacy-link{display:block;font-size:12px}
+.privacy-policy-overlay{position:fixed;inset:0;z-index:100;background:#000a;display:grid;place-items:center;padding:20px}
+.privacy-policy{background:#171a16;border:1px solid #484c45;border-radius:16px;padding:24px;width:min(680px,100%);max-height:85dvh;overflow:auto;color:#f2f4f1}
+.privacy-policy h3{font-size:16px;line-height:1.3;text-transform:none;margin:18px 0 8px}
+.privacy-policy p{font-size:14px;line-height:1.65;margin-bottom:12px;color:#c5c9c2}
+.privacy-policy a{text-decoration:underline}
+@media(max-width:767px){.privacy-notice{bottom:12px;right:12px;width:calc(100vw - 24px);padding:16px;max-height:calc(100dvh - 24px)}}
