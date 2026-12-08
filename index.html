@@ -3,11 +3,36 @@
 <head>
   <script>
     window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
+    function gtag(){window.dataLayer.push(arguments);}
     gtag('consent', 'default', {analytics_storage:'denied', ad_storage:'denied', ad_user_data:'denied', ad_personalization:'denied'});
-    gtag('js', new Date());
+    (function(){
+      var loaded = false;
+      var current = {analytics:false,ads:false};
+      function apply(value){
+        current = {analytics: value.analytics === true, ads: value.ads === true};
+        var analytics = current.analytics ? 'granted' : 'denied';
+        var ads = current.ads ? 'granted' : 'denied';
+        gtag('consent','update',{analytics_storage:analytics,ad_storage:ads,ad_user_data:ads,ad_personalization:ads});
+        if (typeof window.clarity === 'function') {
+          window.clarity('consentv2', {analytics_Storage:analytics,ad_Storage:ads});
+        }
+        if ((current.analytics || current.ads) && !loaded && location.hostname === 'mecanicamansilla.vercel.app') {
+          loaded = true;
+          window.dataLayer.push({'gtm.start':Date.now(),event:'gtm.js'});
+          var s=document.createElement('script');
+          s.async=true;s.src='https://www.googletagmanager.com/gtm.js?id=GTM-KQ8HFQQF';
+          document.head.appendChild(s);
+        }
+        window.dataLayer.push({event:'privacy_consent_update',privacy_analytics:current.analytics,privacy_ads:current.ads});
+        if(current.analytics) window.dataLayer.push({event:'analytics_consent_granted'});
+      }
+      window.mansillaConsent={apply:apply,allowsAnalytics:function(){return current.analytics;}};
+      try {
+        var saved=JSON.parse(localStorage.getItem('mansilla_privacy_v1'));
+        if(saved && typeof saved.analytics==='boolean' && typeof saved.ads==='boolean') apply(saved);
+      } catch(e){}
+    })();
   </script>
-  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KQ8HFQQF"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
